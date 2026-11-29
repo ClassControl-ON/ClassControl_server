@@ -10,6 +10,25 @@
                 .replace("\"", "&quot;")
                 .replace("'", "&#39;");
   }
+
+  /*
+   * ── Flag temporal: ocultar el "Centro de Ayuda" del login ──
+   * Solo durante el día de la presentación. Fuera de esa fecha el
+   * enlace se muestra normalmente, sin necesidad de revertir el código.
+   * Cambia FECHA si la presentación se mueve (formato: yyyy-MM-dd).
+   */
+  private static final String FECHA_OCULTAR_AYUDA = "2026-11-30";
+  private static final String ZONA_HORARIA_AYUDA  = "America/Bogota";
+
+  public static boolean ocultarCentroDeAyuda() {
+    try {
+      java.time.LocalDate hoy = java.time.LocalDate.now(java.time.ZoneId.of(ZONA_HORARIA_AYUDA));
+      return FECHA_OCULTAR_AYUDA.equals(hoy.toString());
+    } catch (Exception e) {
+      // Si falla la zona horaria, no ocultamos nada (comportamiento seguro).
+      return false;
+    }
+  }
 %>
 <!DOCTYPE html>
 <html lang="es">
@@ -176,12 +195,15 @@
           ¿No tienes una cuenta?
           <a class="cc-link-register" href="Registrar_Usuario.jsp">Registrarse como nuevo usuario</a>
         </p>
+        <%-- Centro de Ayuda: oculto solo el día de la presentación (ver flag arriba). --%>
+        <% if (!ocultarCentroDeAyuda()) { %>
         <p class="mb-0">
           <a class="cc-link-forgot" href="Ayuda.jsp">
             <span class="material-symbols-outlined" style="font-size:.95rem;vertical-align:middle">help</span>
             Centro de Ayuda
           </a>
         </p>
+        <% } %>
       </div>
 
     </div><!-- /cc-login-card -->
